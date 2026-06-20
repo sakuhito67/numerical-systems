@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расширение числовых систем</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    background:#0f1115;
+    color:white;
+    font-family:Segoe UI, sans-serif;
+    overflow:hidden;
+}
+
+.container{
+    width:100%;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
+#message{
+    width:80%;
+    min-height:90px;
+    text-align:center;
+    font-size:28px;
+    line-height:1.4;
+    margin-bottom:40px;
+    color:#f2f2f2;
+    transition:opacity .8s;
+}
+
+.line-wrapper{
+    position:relative;
+    width:85%;
+    height:180px;
+}
+
+#line{
+    position:absolute;
+    top:70px;
+    left:0;
+    width:100%;
+    height:4px;
+    background:white;
+    border-radius:2px;
+}
+
+#line.real{
+    background:linear-gradient(
+        90deg,
+        #5aa9ff,
+        #8d7dff,
+        #c05cff,
+        #ff7bd5,
+        #ffd166
+    );
+    box-shadow:0 0 20px rgba(255,255,255,.4);
+}
+
+.number{
+    position:absolute;
+    top:58px;
+    transform:translateX(-50%);
+    opacity:0;
+    animation:fadeIn .8s forwards;
+}
+
+.point{
+    width:12px;
+    height:12px;
+    background:#4ecdc4;
+    border-radius:50%;
+    margin:auto;
+}
+
+.label{
+    text-align:center;
+    margin-top:10px;
+    font-size:18px;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateX(-50%) translateY(15px);
+    }
+    to{
+        opacity:1;
+        transform:translateX(-50%) translateY(0);
+    }
+}
+
+.highlight .point{
+    background:gold;
+    box-shadow:0 0 25px gold;
+    animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(2.2);}
+    100%{transform:scale(1);}
+}
+
+.buttons{
+    margin-top:40px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.arrow{
+    color:#888;
+    font-size:30px;
+}
+
+.btn{
+    width:90px;
+    height:70px;
+    border:none;
+    border-radius:14px;
+    font-size:30px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.btn.disabled{
+    background:#444;
+    color:#777;
+    cursor:not-allowed;
+}
+
+.btn.active{
+    background:#00c853;
+    color:white;
+    box-shadow:0 0 20px rgba(0,255,120,.5);
+}
+
+.formula{
+    margin-top:25px;
+    font-size:34px;
+    color:#d8d8d8;
+    letter-spacing:3px;
+}
+
+.fade{
+    opacity:0;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="message"></div>
+
+    <div class="line-wrapper">
+        <div id="line"></div>
+        <div id="numbers"></div>
+    </div>
+
+    <div class="buttons">
+        <button id="btnN" class="btn active">N</button>
+        <div class="arrow">→</div>
+
+        <button id="btnZ" class="btn disabled">Z</button>
+        <div class="arrow">→</div>
+
+        <button id="btnQ" class="btn disabled">Q</button>
+        <div class="arrow">→</div>
+
+        <button id="btnR" class="btn disabled">R</button>
+    </div>
+
+    <div class="formula">
+        N ⊂ Z ⊂ Q ⊂ R
+    </div>
+
+</div>
+
+<script>
+
+const numbersDiv = document.getElementById("numbers");
+const message = document.getElementById("message");
+const line = document.getElementById("line");
+
+const btnZ = document.getElementById("btnZ");
+const btnQ = document.getElementById("btnQ");
+const btnR = document.getElementById("btnR");
+
+function setMessage(text){
+    message.classList.add("fade");
+
+    setTimeout(()=>{
+        message.innerHTML=text;
+        message.classList.remove("fade");
+    },400);
+}
+
+function position(x){
+    return ((x+5)/10)*100;
+}
+
+function addPoint(value, highlight=false){
+
+    const div=document.createElement("div");
+    div.className="number";
+
+    if(highlight)
+        div.classList.add("highlight");
+
+    div.style.left=position(value)+"%";
+
+    div.innerHTML=`
+        <div class="point"></div>
+        <div class="label">${value}</div>
+    `;
+
+    numbersDiv.appendChild(div);
+}
+
+function clearHighlights(){
+    document.querySelectorAll(".highlight")
+        .forEach(e=>e.classList.remove("highlight"));
+}
+
+function initN(){
+
+    numbersDiv.innerHTML="";
+
+    [1,2,3,4,5].forEach(v=>{
+        addPoint(v);
+    });
+
+    setMessage(
+      "В натуральных числах можно решить много уравнений, например такое — 7 − x = 4."
+    );
+
+    setTimeout(()=>{
+        setMessage(
+          "Но как решить в натуральных числах уравнение x + 1 = 0? Вроде нельзя... Может, нужно расширить систему натуральных чисел?"
+        );
+
+        btnZ.classList.remove("disabled");
+    },6000);
+}
+
+btnZ.addEventListener("click",()=>{
+
+    if(btnZ.classList.contains("disabled"))
+        return;
+
+    btnZ.classList.add("active");
+
+    [-3,-2,-1,0].forEach(v=>{
+        addPoint(v);
+    });
+
+    addPoint(-1,true);
+
+    setMessage(
+      "Ура, уравнение x + 1 = 0 можно решить в целых числах."
+    );
+
+    setTimeout(()=>{
+
+        clearHighlights();
+
+        setMessage(
+          "Но как в целых числах решить такое уравнение: 2x = 1?"
+        );
+
+        btnQ.classList.remove("disabled");
+
+    },6000);
+
+});
+
+
+btnQ.addEventListener("click",()=>{
+
+    if(btnQ.classList.contains("disabled"))
+        return;
+
+    btnQ.classList.add("active");
+
+    const rationals=[
+        -2.5,-1.5,-0.5,
+        0.5,1.5,2.5,3.5,4.5
+    ];
+
+    rationals.forEach(v=>{
+        addPoint(v);
+    });
+
+    addPoint(0.5,true);
+
+    setMessage(
+      "Такое уравнение можно решить в поле рациональных чисел, ура!"
+    );
+
+    setTimeout(()=>{
+
+        clearHighlights();
+
+        setMessage(
+          "Но есть ещё уравнение x² = 2. Как его решить?"
+        );
+
+        btnR.classList.remove("disabled");
+
+    },6000);
+
+});
+
+
+btnR.addEventListener("click",()=>{
+
+    if(btnR.classList.contains("disabled"))
+        return;
+
+    btnR.classList.add("active");
+
+    line.classList.add("real");
+
+    addPoint(
+        Math.sqrt(2),
+        true
+    );
+
+    setMessage(
+      "Это уравнение легко решается в R, победа!"
+    );
+
+    setTimeout(()=>{
+
+        clearHighlights();
+
+        setMessage(
+          "В R можно решить очень много уравнений, это просто супер!"
+        );
+
+    },6000);
+
+});
+
+initN();
+
+</script>
+</body>
+</html>
